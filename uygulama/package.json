@@ -1,0 +1,17 @@
+
+{
+  "name": "yemekhane-otomasyonu",
+  "version": "1.0.0",
+  "description": "Yemekhane otomasyonu Web API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mysql2": "^3.14.1",
+    "bcryptjs": "^3.0.2",
+    "redis": "^5.5.6"
+  }
+}

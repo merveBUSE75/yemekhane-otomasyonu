@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>KampüsYemek | Yönetici Paneli</title>
+
+    <link rel="stylesheet" href="/css/temel.css">
+    <link rel="stylesheet" href="/css/uygulama.css">
+    <link rel="stylesheet" href="/css/yonetici.css">
+</head>
+
+<body>
+
+    <header class="admin-header">
+        <div>
+            <h1>🍽️ KampüsYemek</h1>
+            <p>Yönetim Paneli</p>
+        </div>
+
+        <div class="admin-user">
+            <span>Leyla Arslan · Yönetici</span>
+
+            <button id="admin-cikis">
+                Çıkış Yap
+            </button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="admin-welcome">
+            <h2>Yönetici Paneline Hoş Geldiniz</h2>
+            <p>Yemekhane sisteminin genel durumunu buradan takip edebilirsiniz.</p>
+        </section>
+
+        <section class="admin-stats">
+
+            <article class="admin-card">
+                <h3>Öğrenci Sayısı</h3>
+                <strong id="yonetici-ogrenci">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Personel Sayısı</h3>
+                <strong id="yonetici-personel">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Toplam Menü</h3>
+                <strong id="yonetici-menu">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Gelecek Menüler</h3>
+                <strong id="yonetici-gelecek-menu">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Toplam Rezervasyon</h3>
+                <strong id="yonetici-rezervasyon">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Aktif Rezervasyon</h3>
+                <strong id="yonetici-aktif-rezervasyon">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Toplam Değerlendirme</h3>
+                <strong id="yonetici-degerlendirme">Yükleniyor...</strong>
+            </article>
+
+            <article class="admin-card">
+                <h3>Ortalama Menü Puanı</h3>
+                <strong id="yonetici-ortalama">Yükleniyor...</strong>
+            </article>
+
+        </section>
+
+        <section class="admin-section">
+            <h2>Rezervasyon Durumları</h2>
+
+            <div class="admin-reservation-stats">
+
+                <div>
+                    <span>Kullanılmış</span>
+                    <strong id="yonetici-kullanilmis">0</strong>
+                </div>
+
+                <div>
+                    <span>İptal Edilmiş</span>
+                    <strong id="yonetici-iptal">0</strong>
+                </div>
+
+            </div>
+        </section>
+        <section class="admin-section" id="menu-olustur-bolumu">
+
+    <h2>🍽️ Yeni Menü Oluştur</h2>
+
+    <form id="menu-olustur-form">
+
+        <div class="admin-form-grid">
+
+            <label>
+                Yemekhane
+
+                <select id="menu-yemekhane" required>
+                    <option value="">Yemekhane seçiniz</option>
+                </select>
+            </label>
+
+            <label>
+                Menü Tarihi
+
+                <input
+                    type="date"
+                    id="menu-tarih"
+                    required
+                >
+            </label>
+
+            <label>
+                Öğün
+
+                <select id="menu-ogun" required>
+                    <option value="">Öğün seçiniz</option>
+                </select>
+            </label>
+
+            <label>
+                Öğrenci Fiyatı (TL)
+
+                <input
+                    type="number"
+                    id="menu-ogrenci-fiyati"
+                    min="0"
+                    step="0.01"
+                    placeholder="Örn. 40"
+                    required
+                >
+            </label>
+
+            <label>
+                Personel Fiyatı (TL)
+
+                <input
+                    type="number"
+                    id="menu-personel-fiyati"
+                    min="0"
+                    step="0.01"
+                    placeholder="Örn. 60"
+                    required
+                >
+            </label>
+
+        </div>
+
+        <h3>Menüye Eklenecek Yemekler</h3>
+
+        <p>Menüde bulunmasını istediğin yemekleri işaretle.</p>
+
+        <div id="menu-yemek-listesi" class="admin-meal-list">
+            Yemekler yükleniyor...
+        </div>
+
+        <button
+            type="submit"
+            id="menu-olustur-button"
+            class="admin-create-button"
+        >
+            Menü Oluştur
+        </button>
+
+        <p id="menu-form-mesaj" role="status"></p>
+
+    </form>
+
+</section>
+<!-- MEVCUT MENÜ DÜZENLEME -->
+<section class="admin-section">
+
+    <h2>✏️ Mevcut Menüyü Düzenle</h2>
+
+    <label for="menu-duzenle-secici">
+        Düzenlenecek Menüyü Seç
+    </label>
+
+    <select id="menu-duzenle-secici">
+        <option value="">Menü seçiniz</option>
+    </select>
+
+    <button type="button" id="menu-duzenle-getir"
+        class="admin-create-button">
+        Menüyü Getir
+    </button>
+
+    <form id="menu-duzenle-form" hidden>
+
+        <h3>Menü Fiyatları</h3>
+
+        <label>
+            Öğrenci Fiyatı (TL)
+            <input
+                type="number"
+                id="duzenle-ogrenci-fiyati"
+                min="0"
+                step="0.01"
+                required
+            >
+        </label>
+
+        <label>
+            Personel Fiyatı (TL)
+            <input
+                type="number"
+                id="duzenle-personel-fiyati"
+                min="0"
+                step="0.01"
+                required
+            >
+        </label>
+
+        <h3>Menüdeki Yemekler</h3>
+
+        <div id="menu-duzenle-yemek-listesi"
+             class="admin-meal-list">
+        </div>
+
+        <button
+            type="submit"
+            id="menu-guncelle-button"
+            class="admin-create-button">
+            Değişiklikleri Kaydet
+        </button>
+
+        <p id="menu-duzenle-mesaj" role="status"></p>
+
+    </form>
+
+</section>
+<!-- MENÜ DOLULUK VE PUAN RAPORU -->
+<section class="admin-section" id="menu-rapor-bolumu">
+
+    <h2>📊 Menü Doluluk ve Değerlendirme Raporları</h2>
+
+    <p>
+        Menülerdeki rezervasyon sayılarını, boş yerleri
+        ve öğrenci değerlendirmelerini takip edin.
+    </p>
+
+    <div class="admin-report-wrap">
+
+        <table class="admin-report-table">
+
+            <thead>
+                <tr>
+                    <th>Menü</th>
+                    <th>Tarih</th>
+                    <th>Kapasite</th>
+                    <th>Rezervasyon</th>
+                    <th>Boş Yer</th>
+                    <th>Doluluk</th>
+                    <th>Ortalama Puan</th>
+                </tr>
+            </thead>
+
+            <tbody id="yonetici-menu-rapor-listesi">
+                <tr>
+                    <td colspan="7">Raporlar yükleniyor...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+        <p id="yonetici-mesaj" role="status"></p>
+
+    </main>
+
+    <script src="/js/yonetici.js"></script>
+
+</body>
+</html>

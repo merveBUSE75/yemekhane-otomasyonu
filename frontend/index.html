@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kampüs Yemek | Giriş</title>
+    <link rel="stylesheet" href="/css/uygulama.css">
+</head>
+
+<body>
+    <main class="login-page">
+
+        <section class="login-left">
+            <div class="brand">
+                <div class="brand-icon">🍽️</div>
+                <span>Kampüs<span class="brand-light">Yemek</span></span>
+            </div>
+
+            <div class="welcome">
+                <span class="eyebrow">KAMPÜS YAŞAMI</span>
+                <h1>Günün lezzeti,<br>kampüsünde!</h1>
+                <p>
+                    Günlük menünü keşfet, yemek rezervasyonunu
+                    yap ve bakiyeni kolayca yönet.
+                </p>
+
+                <div class="food-card">
+                    <div class="food-emoji">🥗</div>
+                    <div>
+                        <span class="food-label">HER GÜN TAZE</span>
+                        <h3>Lezzetli molalar seni bekliyor.</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="left-footer">
+                Yemekhane Otomasyonu · 2026
+            </div>
+        </section>
+
+        <section class="login-right">
+            <div class="login-box">
+
+                <div class="mobile-brand">
+                    🍽️ KampüsYemek
+                </div>
+
+                <span class="eyebrow">HESABINA GİRİŞ YAP</span>
+                <h2>Tekrar hoş geldin!</h2>
+                <p class="login-description">
+                    Devam etmek için kampüs hesabınla giriş yap.
+                </p>
+
+                <form id="login-form">
+
+                    <div class="form-group">
+                        <label for="email">E-posta adresi</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="ornek@kampus.edu.tr"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Şifre</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Şifreni gir"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Giriş Yap <span>→</span>
+                    </button>
+
+                    <p id="login-message" role="status"></p>
+
+                </form>
+
+                <div class="security-note">
+                    <span>🔒</span>
+                    Kampüs hesabın güvenli şekilde korunur.
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+    const loginForm = document.getElementById("login-form");
+    const loginMessage = document.getElementById("login-message");
+    const loginButton = loginForm.querySelector("button");
+
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const eposta = document.getElementById("email").value.trim();
+        const sifre = document.getElementById("password").value;
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Giriş yapılıyor...";
+        loginMessage.textContent = "";
+
+        try {
+            const response = await fetch("/api/giris", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    eposta: eposta,
+                    sifre: sifre
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.mesaj || "Giriş başarısız.");
+            }
+
+            loginMessage.style.color = "#245c49";
+
+            loginMessage.textContent =
+                "Hoş geldin, " +
+                data.kullanici.ad + " " +
+                data.kullanici.soyad +
+                "! Giriş başarılı.";
+                // Kullanıcı rolüne göre panel yönlendirmesi
+if (data.kullanici.rol === "yonetici") {
+    window.location.href = "/yonetici.html";
+} else {
+    window.location.href = "/dashboard.html";
+}
+
+        } catch (error) {
+            loginMessage.style.color = "#c0392b";
+            loginMessage.textContent = error.message;
+
+        } finally {
+            loginButton.disabled = false;
+            loginButton.innerHTML = 'Giriş Yap <span>→</span>';
+        }
+    });
+</script>
+
+</body>
+</html>

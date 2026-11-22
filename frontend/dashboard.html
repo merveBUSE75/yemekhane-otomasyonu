@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KampüsYemek | Öğrenci Paneli</title>
+    <link rel="stylesheet" href="/css/panel.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🍽️ KampüsYemek
+        </div>
+
+        <p class="menu-title">MENÜ</p>
+
+        <nav>
+            <a href="#dashboard" class="active">🏠 Ana Sayfa</a>
+            <a href="#gunun-menusu">🍲 Günün Menüsü</a>
+            <a href="#haftalik-menu">📅 Haftalık Menü</a>
+            <a href="#rezervasyonlar">🎫 Rezervasyonlarım</a>
+            <a href="#bakiye">💳 Bakiyem</a>
+            <a href="#degerlendirme">⭐ Değerlendirme</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button id="cikis-button">↪ Çıkış Yap</button>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Öğrenci Paneli</h2>
+                <p>Kampüs yemekhanene hoş geldin.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar">M</div>
+                <div>
+                    <strong id="kullanici-ad">Yükleniyor...</strong>
+                    <small>Öğrenci</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section" id="dashboard">
+            <div>
+                <span class="welcome-label">KAMPÜS YEMEKHANE</span>
+                <h1>Merhaba, <span id="karsilama-ad">Merve Buse</span>! 👋</h1>
+                <p>Bugün yemekhane menüsünde seni neler bekliyor?</p>
+            </div>
+            <div class="welcome-emoji">🥗</div>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>💰</span>
+                <p>Güncel Bakiyen</p>
+                <h2 id="kullanici-bakiye">Yükleniyor...</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>🎓</span>
+                <p>Öğrenci Numaran</p>
+                <h2 id="ogrenci-numara">Yükleniyor...</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>📧</span>
+                <p>E-posta Adresin</p>
+                <h3 id="kullanici-eposta">Yükleniyor...</h3>
+            </div>
+
+        </section>
+
+        <section class="content-section" id="gunun-menusu">
+            <div class="section-heading">
+                <div>
+                    <h2>Günün Menüsü</h2>
+                    <p>Bugünün yemeklerini keşfet.</p>
+                </div>
+            </div>
+
+            <div id="gunun-menu-list" class="menu-grid">
+    <p class="loading-message">Menüler yükleniyor...</p>
+</div>
+        </section>
+
+        <section class="content-section" id="haftalik-menu">
+            <div class="section-heading">
+                <h2>Haftalık Menü</h2>
+                <p>Haftalık yemek ve rezervasyon işlemleri.</p>
+            </div>
+            <div class="weekly-filter">
+    <label for="haftalik-tarih">Menü Tarihi Seç:</label>
+
+    <select id="haftalik-tarih">
+        <option value="all">Tüm Günler</option>
+    </select>
+</div>
+
+            <div id="haftalik-menu-list" class="menu-grid">
+    <p class="loading-message">
+        Haftalık menüler yükleniyor...
+    </p>
+</div>
+        </section>
+                <!-- REZERVASYONLARIM -->
+        <section class="content-section" id="rezervasyonlar">
+
+            <div class="section-heading">
+                <h2>Rezervasyonlarım</h2>
+                <p>Yaptığın yemek rezervasyonlarını buradan takip edebilirsin.</p>
+            </div>
+
+            <div id="rezervasyon-listesi" class="reservation-list">
+                <p class="loading-message">
+                    Rezervasyonların yükleniyor...
+                </p>
+            </div>
+
+        </section>
+        <!-- BAKİYE İŞLEMLERİ -->
+<section class="content-section" id="bakiye">
+
+    <div class="section-heading">
+        <h2>Bakiyem ve İşlem Geçmişim</h2>
+        <p>Bakiye yükleme ve harcama işlemlerini takip et.</p>
+    </div>
+
+    <div class="balance-summary">
+        <div>
+            <span>GÜNCEL BAKİYEN</span>
+            <h2 id="balance-current">Yükleniyor...</h2>
+        </div>
+        <div class="balance-icon">💳</div>
+    </div>
+    <div class="balance-load-form">
+
+    <h3>💳 Bakiye Yükle</h3>
+
+    <p>Demo hesabına 10 TL ile 1000 TL arasında bakiye ekleyebilirsin.</p>
+
+    <label for="yukleme-tutari">Yüklenecek Tutar (TL)</label>
+
+    <input
+        type="number"
+        id="yukleme-tutari"
+        min="10"
+        max="1000"
+        step="0.01"
+        placeholder="Örneğin 50"
+    >
+
+    <button type="button" id="bakiye-yukle-button">
+        Bakiye Yükle
+    </button>
+
+    <p id="bakiye-yukle-mesaj"></p>
+
+</div>
+
+    <div class="transaction-section">
+        <h3>Son İşlemlerim</h3>
+
+        <div id="bakiye-hareket-listesi">
+            <p class="loading-message">
+                İşlemler yükleniyor...
+            </p>
+        </div>
+    </div>
+
+</section>
+<!-- YEMEK DEĞERLENDİRME -->
+<section class="content-section" id="degerlendirme">
+
+    <div class="section-heading">
+        <h2>⭐ Yemek Değerlendirme</h2>
+        <p>Daha önce tükettiğin menüleri puanla ve yorumla.</p>
+    </div>
+
+    <div class="review-form-card">
+
+        <h3>Yeni Değerlendirme</h3>
+
+        <label for="degerlendirme-menu">
+            Değerlendirilecek Menü
+        </label>
+
+        <select id="degerlendirme-menu">
+            <option value="">Menüler yükleniyor...</option>
+        </select>
+
+        <label>Yemeklere kaç yıldız veriyorsun?</label>
+
+        <div class="rating-options">
+            <label>
+                <input type="radio" name="degerlendirme-puan" value="1">
+                ⭐ 1
+            </label>
+
+            <label>
+                <input type="radio" name="degerlendirme-puan" value="2">
+                ⭐⭐ 2
+            </label>
+
+            <label>
+                <input type="radio" name="degerlendirme-puan" value="3">
+                ⭐⭐⭐ 3
+            </label>
+
+            <label>
+                <input type="radio" name="degerlendirme-puan" value="4">
+                ⭐⭐⭐⭐ 4
+            </label>
+
+            <label>
+                <input type="radio" name="degerlendirme-puan" value="5">
+                ⭐⭐⭐⭐⭐ 5
+            </label>
+        </div>
+
+        <label for="degerlendirme-yorum">
+            Yorumun
+        </label>
+
+        <textarea
+            id="degerlendirme-yorum"
+            maxlength="500"
+            placeholder="Yemekler hakkındaki düşüncelerini yaz..."
+        ></textarea>
+
+        <small id="yorum-karakter">0 / 500</small>
+
+        <button type="button" id="degerlendirme-gonder">
+            Değerlendirmeyi Gönder
+        </button>
+
+        <p id="degerlendirme-mesaj"></p>
+
+    </div>
+
+    <div class="review-list-section">
+        <h3>Değerlendirme Geçmişim</h3>
+
+        <div id="degerlendirme-listesi">
+            <p class="loading-message">
+                Değerlendirmelerin yükleniyor...
+            </p>
+        </div>
+    </div>
+
+</section>
+
+    </main>
+
+</div>
+
+<script src="/js/panel.js"></script>
+
+</body>
+</html>

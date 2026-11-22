@@ -1,0 +1,380 @@
+/* KAMPÜSYEMEK YÖNETİCİ PANELİ */
+
+body {
+    background: #f2f6f3;
+    color: #26382f;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* ÜST MENÜ */
+
+.admin-header {
+    background: linear-gradient(120deg, #174c3a, #28775a);
+    color: white;
+    padding: 25px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(20, 65, 45, 0.18);
+}
+
+.admin-header h1 {
+    font-size: 25px;
+    margin: 0;
+}
+
+.admin-header p {
+    margin: 7px 0 0;
+    color: #d9eee2;
+    font-size: 13px;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-user button {
+    background: white;
+    color: #245c49;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-user button:hover {
+    background: #e6f2e9;
+}
+
+/* ANA ALAN */
+
+.admin-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 35px auto;
+}
+
+.admin-welcome {
+    margin-bottom: 28px;
+}
+
+.admin-welcome h2 {
+    color: #205b43;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.admin-welcome p {
+    color: #78877e;
+    font-size: 14px;
+}
+
+/* İSTATİSTİK KARTLARI */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-card {
+    background: white;
+    border: 1px solid #e5eee7;
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: 0 5px 18px rgba(30, 75, 50, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.admin-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 25px rgba(30, 75, 50, 0.12);
+}
+
+.admin-card h3 {
+    color: #78877e;
+    font-size: 13px;
+    margin: 0 0 17px;
+    font-weight: 600;
+}
+
+.admin-card strong {
+    display: block;
+    color: #24754f;
+    font-size: 30px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+/* REZERVASYON BÖLÜMÜ */
+
+.admin-section {
+    background: white;
+    border: 1px solid #e5eee7;
+    border-radius: 15px;
+    padding: 27px;
+    margin-top: 27px;
+    box-shadow: 0 5px 18px rgba(30, 75, 50, 0.05);
+}
+
+.admin-section h2 {
+    color: #205b43;
+    font-size: 20px;
+    margin: 0 0 22px;
+}
+
+.admin-reservation-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-reservation-stats div {
+    background: #edf6ef;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.admin-reservation-stats span {
+    display: block;
+    color: #65786b;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.admin-reservation-stats strong {
+    color: #24754f;
+    font-size: 26px;
+}
+
+/* BİLDİRİM */
+
+#yonetici-mesaj {
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* TELEFON */
+
+@media (max-width: 500px) {
+    .admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .admin-user {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .admin-container {
+        width: 92%;
+        margin: 24px auto;
+    }
+
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-card {
+        padding: 20px;
+    }
+
+    .admin-section {
+        padding: 19px;
+    }
+}
+/* MENÜ OLUŞTURMA FORMU */
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.admin-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: #315d47;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-form-grid input,
+.admin-form-grid select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #dce8df;
+    border-radius: 9px;
+    background: #fbfdfb;
+    font-size: 14px;
+}
+
+.admin-form-grid input:focus,
+.admin-form-grid select:focus {
+    outline: 2px solid #72b58e;
+    border-color: #28775a;
+}
+
+.admin-section form h3 {
+    margin-top: 28px;
+    color: #245c49;
+}
+
+.admin-meal-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.admin-meal-group {
+    border: 1px solid #dce9df;
+    border-radius: 12px;
+    padding: 15px;
+    min-width: 0;
+    background: #fbfdfb;
+}
+
+.admin-meal-group legend {
+    color: #245c49;
+    font-weight: 700;
+    padding: 0 7px;
+}
+
+.admin-meal-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 5px;
+    border-bottom: 1px solid #edf1ed;
+    cursor: pointer;
+}
+
+.admin-meal-option:last-child {
+    border-bottom: none;
+}
+
+.admin-meal-option input {
+    margin-top: 4px;
+    accent-color: #28775a;
+}
+
+.admin-meal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.admin-meal-info strong {
+    color: #315d47;
+    font-size: 13px;
+}
+
+.admin-meal-info small {
+    color: #7a887e;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-create-button {
+    background: #28775a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-create-button:hover {
+    background: #174c3a;
+}
+
+.admin-create-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#menu-form-mesaj {
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .admin-form-grid,
+    .admin-meal-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* MENÜ RAPOR TABLOSU */
+
+.admin-report-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.admin-report-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    background: white;
+    font-size: 13px;
+}
+
+.admin-report-table th {
+    background: #e8f3eb;
+    color: #245c49;
+    padding: 15px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-report-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e8eee9;
+    color: #52665a;
+}
+
+.admin-report-table tbody tr:hover {
+    background: #f4f9f5;
+}
+
+.admin-report-table td:first-child {
+    font-weight: 700;
+    color: #245c49;
+}
+
+.doluluk-hucresi {
+    font-weight: 700;
+    color: #28775a !important;
+}
+
+@media (max-width: 600px) {
+    .admin-report-table {
+        font-size: 12px;
+    }
+
+    .admin-report-table th,
+    .admin-report-table td {
+        padding: 11px 9px;
+    }
+}
