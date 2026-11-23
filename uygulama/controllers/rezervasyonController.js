@@ -5,6 +5,7 @@ async function rezervasyonYap(req, res) {
     try {
         const menuId = Number(req.body.menu_id);
         const kullaniciId = req.kullanici.id;
+        const porsiyon = req.body.porsiyon || "tam";
 
         if (!Number.isSafeInteger(menuId) || menuId <= 0) {
             return res.status(400).json({
@@ -13,9 +14,16 @@ async function rezervasyonYap(req, res) {
             });
         }
 
+        if (!["tam", "yarim"].includes(porsiyon)) {
+            return res.status(400).json({
+                durum: "hata",
+                mesaj: "Geçersiz porsiyon seçimi."
+            });
+        }
+
         const [sonuc] = await yazmaDb.execute(
-            "CALL sp_rezervasyon_yap(?, ?)",
-            [kullaniciId, menuId]
+            "CALL sp_rezervasyon_yap(?, ?, ?)",
+            [kullaniciId, menuId, porsiyon]
         );
 
         const islem = sonuc[0][0];
@@ -26,7 +34,8 @@ async function rezervasyonYap(req, res) {
             rezervasyon: {
                 rezervasyon_id: islem.rezervasyon_id,
                 ucret: islem.ucret,
-                bakiye: islem.bakiye
+                bakiye: islem.bakiye,
+                porsiyon: islem.porsiyon
             }
         });
 
@@ -59,6 +68,7 @@ async function rezervasyonlarim(req, res) {
                 r.menu_id,
                 r.durum,
                 r.ucret,
+                r.porsiyon,
                 DATE_FORMAT(r.olusturma, '%Y-%m-%d %H:%i:%s') AS olusturma,
                 r.kullanma_zamani,
                 r.iptal_zamani,
@@ -94,6 +104,8 @@ async function rezervasyonlarim(req, res) {
         });
     }
 }
+
+
 // Rezervasyonu iptal et
 async function rezervasyonIptal(req, res) {
     try {
@@ -107,7 +119,6 @@ async function rezervasyonIptal(req, res) {
             });
         }
 
-        // İptal ve ücret iadesi veritabanı prosedürüyle yapılır
         const [sonuc] = await yazmaDb.execute(
             "CALL sp_rezervasyon_iptal(?, ?)",
             [kullaniciId, rezervasyonId]
@@ -141,6 +152,7 @@ async function rezervasyonIptal(req, res) {
         });
     }
 }
+
 module.exports = {
     rezervasyonYap,
     rezervasyonlarim,

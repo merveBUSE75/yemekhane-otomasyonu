@@ -486,7 +486,7 @@ async function menuGuncelle(req, res) {
         );
 
         if (mevcutMenu.length === 0) {
-            const eskiMenu = mevcutMenu[0];
+            
             await baglanti.rollback();
 
             return res.status(404).json({
@@ -494,6 +494,7 @@ async function menuGuncelle(req, res) {
                 mesaj: "Düzenlenecek menü bulunamadı."
             });
         }
+        const eskiMenu = mevcutMenu[0];
 
         const yerTutucular = yemekIds.map(() => "?").join(",");
 

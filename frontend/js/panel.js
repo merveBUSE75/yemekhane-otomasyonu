@@ -1,3 +1,180 @@
+// Kullanıcının alerjen tercihleri
+let tercihEdilenAlerjenler = [];
+
+// Yemekte kullanıcının seçtiği alerjenleri bul
+function eslesenAlerjenleriBul(yemek) {
+    const yemekAlerjenleri = String(yemek.alerjenler || "")
+        .split(",")
+        .map(a => a.trim())
+        .filter(Boolean);
+
+    const tercihler = new Set(
+        tercihEdilenAlerjenler.map(a =>
+            a.toLocaleLowerCase("tr-TR")
+        )
+    );
+
+    return yemekAlerjenleri.filter(a =>
+        tercihler.has(a.toLocaleLowerCase("tr-TR"))
+    );
+}
+
+// Alerjen uyarısını ekrana ekle
+function alerjenUyarisiEkle(liste, yemek) {
+    const eslesen = eslesenAlerjenleriBul(yemek);
+
+    if (eslesen.length === 0) return;
+
+    const uyari = elemanOlustur(
+        "p",
+        "allergen-warning",
+        "⚠️ Dikkat! Tercih ettiğiniz alerjenleri içeriyor: " +
+        eslesen.join(", ")
+    );
+
+    uyari.style.cssText =
+        "background:#fff0e9;color:#a33320;padding:10px;" +
+        "border-radius:8px;font-size:13px;font-weight:600;";
+
+    liste.appendChild(uyari);
+}
+
+
+// Alerjen tercih panelini oluştur
+async function alerjenTercihPaneliniYukle() {
+    const menuListe = document.getElementById("gunun-menu-list");
+
+    if (!menuListe || !menuListe.parentElement) return;
+
+    const bolum = document.createElement("section");
+
+    bolum.className = "admin-section";
+    bolum.style.cssText =
+        "background:#fff;padding:20px;margin:20px 0;" +
+        "border-radius:14px;border:1px solid #dce9df;";
+
+    bolum.appendChild(
+        elemanOlustur("h2", "", "⚠️ Alerjen Tercihlerim")
+    );
+
+    bolum.appendChild(
+        elemanOlustur(
+            "p",
+            "",
+            "Tüketmek istemediğiniz alerjenleri seçin. " +
+            "Menülerde bu alerjenleri içeren yemekler uyarıyla gösterilecektir."
+        )
+    );
+
+    const liste = document.createElement("div");
+
+    liste.style.cssText =
+        "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;";
+
+    const mesaj = document.createElement("p");
+    const kaydet = document.createElement("button");
+
+    kaydet.type = "button";
+    kaydet.textContent = "Alerjen Tercihlerimi Kaydet";
+    kaydet.style.cssText =
+        "background:#28775a;color:white;border:0;" +
+        "padding:12px 18px;border-radius:9px;cursor:pointer;margin-top:15px;";
+
+    try {
+        const response = await fetch("/api/profil/alerjenler");
+
+        if (response.status === 401) {
+            window.location.replace("/");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Alerjen tercihleri yüklenemedi.");
+        }
+
+        const data = await response.json();
+
+        const alerjenler = data.alerjenler || [];
+
+        tercihEdilenAlerjenler = alerjenler
+            .filter(a => Number(a.secili) === 1)
+            .map(a => a.ad);
+
+        alerjenler.forEach(alerjen => {
+            const etiket = document.createElement("label");
+
+            etiket.style.cssText =
+                "display:flex;gap:8px;align-items:center;" +
+                "padding:9px;background:#f2f7f3;border-radius:8px;";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.value = alerjen.id;
+            checkbox.checked = Number(alerjen.secili) === 1;
+
+            const ad = document.createElement("span");
+            ad.textContent = alerjen.ad;
+
+            etiket.append(checkbox, ad);
+            liste.appendChild(etiket);
+        });
+
+        kaydet.addEventListener("click", async function() {
+            const secilenler = Array.from(
+                liste.querySelectorAll('input[type="checkbox"]:checked')
+            ).map(input => Number(input.value));
+
+            kaydet.disabled = true;
+            kaydet.textContent = "Kaydediliyor...";
+
+            try {
+                const sonuc = await fetch("/api/profil/alerjenler", {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        alerjen_ids: secilenler
+                    })
+                });
+
+                const sonucData = await sonuc.json();
+
+                if (!sonuc.ok) {
+                    throw new Error(
+                        sonucData.mesaj || "Tercihler kaydedilemedi."
+                    );
+                }
+
+                tercihEdilenAlerjenler = alerjenler
+                    .filter(a => secilenler.includes(Number(a.id)))
+                    .map(a => a.ad);
+
+                mesaj.textContent = "Tercihleriniz başarıyla kaydedildi.";
+                mesaj.style.color = "#23834c";
+
+                await gununMenusunuYukle();
+                await haftalikMenuYukle();
+
+            } catch (error) {
+                mesaj.textContent = error.message;
+                mesaj.style.color = "#c0392b";
+
+            } finally {
+                kaydet.disabled = false;
+                kaydet.textContent = "Alerjen Tercihlerimi Kaydet";
+            }
+        });
+
+        bolum.append(liste, kaydet, mesaj);
+
+        menuListe.parentElement.insertBefore(bolum, menuListe);
+
+    } catch (error) {
+        console.error("Alerjen paneli hatası:", error);
+    }
+}
 // Kullanıcı profilini getir
 async function profiliYukle() {
     try {
@@ -156,6 +333,7 @@ async function gununMenusunuYukle() {
                         )
                     );
                 }
+                alerjenUyarisiEkle(yemekListesi, yemek);
             });
 
             kart.appendChild(yemekListesi);
@@ -168,6 +346,66 @@ async function gununMenusunuYukle() {
                     "Toplam kalori: " + toplamKalori + " kcal"
                 )
             );
+            // Porsiyon seçimi
+const porsiyonAlani = document.createElement("div");
+
+porsiyonAlani.style.cssText =
+    "display:flex;align-items:center;gap:12px;" +
+    "margin:15px 0;padding:12px;background:#f1f7f2;" +
+    "border-radius:9px;";
+
+const porsiyonEtiketi = elemanOlustur(
+    "label",
+    "",
+    "Porsiyon:"
+);
+
+const porsiyonSecici = document.createElement("select");
+
+const tam = document.createElement("option");
+tam.value = "tam";
+tam.textContent = "Tam porsiyon";
+
+const yarim = document.createElement("option");
+yarim.value = "yarim";
+yarim.textContent = "Yarım porsiyon (%60 fiyat)";
+
+const kahvaltiMi =
+    Number(menu.ogun_id) === 1 ||
+    String(menu.ogun).toLocaleLowerCase("tr-TR").includes("kahvalt");
+
+if (kahvaltiMi) {
+    yarim.disabled = true;
+    yarim.textContent = "Yarım porsiyon (Kahvaltıda kullanılamaz)";
+}
+
+porsiyonSecici.append(tam, yarim);
+
+porsiyonSecici.style.cssText =
+    "padding:9px;border:1px solid #dce9df;border-radius:8px;";
+
+const normalFiyat = Number(menu.ogrenci_fiyati) || 0;
+
+function porsiyonFiyatiniGuncelle() {
+    const katsayi = porsiyonSecici.value === "yarim" ? 0.60 : 1;
+
+    const yeniFiyat = normalFiyat * katsayi;
+
+    fiyat.textContent =
+        yeniFiyat.toLocaleString("tr-TR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " TL";
+}
+
+porsiyonSecici.addEventListener(
+    "change",
+    porsiyonFiyatiniGuncelle
+);
+
+porsiyonEtiketi.appendChild(porsiyonSecici);
+porsiyonAlani.appendChild(porsiyonEtiketi);
+kart.appendChild(porsiyonAlani);
             // Rezervasyon butonu
 const rezervasyonButton = elemanOlustur(
     "button",
@@ -178,11 +416,21 @@ const rezervasyonButton = elemanOlustur(
 rezervasyonButton.type = "button";
 
 rezervasyonButton.addEventListener("click", async function() {
+const secilenPorsiyon = porsiyonSecici.value;
 
-    const onay = window.confirm(
-        menu.tarih + " tarihli " +
-        menu.ogun + " menüsü için rezervasyon yapmak istiyor musun?"
-    );
+const katsayi = secilenPorsiyon === "yarim" ? 0.60 : 1;
+
+const tahminiUcret = normalFiyat * katsayi;
+
+const onay = window.confirm(
+    menu.ogun + " menüsü için " +
+    (secilenPorsiyon === "yarim" ? "yarım" : "tam") +
+    " porsiyon rezervasyon yapmak istiyor musun?\n\n" +
+    "Ücret: " +
+    tahminiUcret.toLocaleString("tr-TR", {
+        minimumFractionDigits: 2
+    }) + " TL"
+);
 
     if (!onay) return;
 
@@ -195,9 +443,10 @@ rezervasyonButton.addEventListener("click", async function() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                menu_id: menu.menu_id
-            })
+           body: JSON.stringify({
+    menu_id: menu.menu_id,
+    porsiyon: secilenPorsiyon
+})
         });
 
         const data = await response.json();
@@ -233,8 +482,10 @@ kart.appendChild(rezervasyonButton);
 }
 document.addEventListener("DOMContentLoaded", () => {
     profiliYukle();
+    alerjenTercihPaneliniYukle().finally(() => {
     gununMenusunuYukle();
     haftalikMenuYukle();
+});
     rezervasyonlarimiYukle();
     bakiyeHareketleriniYukle();
     bakiyeYuklemeFormunuBagla();
@@ -320,6 +571,14 @@ async function rezervasyonlarimiYukle() {
                     }) + " TL"
                 )
             );
+            ayrinti.appendChild(
+    elemanOlustur(
+        "p",
+        "",
+        "Porsiyon: " +
+        (rez.porsiyon === "yarim" ? "Yarım porsiyon" : "Tam porsiyon")
+    )
+);
 
             kart.appendChild(ayrinti);
             // Yalnızca aktif rezervasyonlarda iptal butonu göster
@@ -754,6 +1013,7 @@ async function haftalikMenuYukle() {
                             )
                         );
                     }
+                    alerjenUyarisiEkle(yemekListesi, yemek);
                 });
 
                 kart.appendChild(yemekListesi);
@@ -798,6 +1058,138 @@ kart.appendChild(
                         "Toplam kalori: " + toplamKalori + " kcal"
                     )
                 );
+                const normalFiyat = Number(
+                    menu.fiyat !== undefined ? menu.fiyat : menu.ogrenci_fiyati
+                ) || 0;
+
+                if (menu.bos_yer !== undefined) {
+                    kart.appendChild(
+                        elemanOlustur(
+                            "p",
+                            "menu-place",
+                            "Boş yer: " + Number(menu.bos_yer) + " kişi"
+                        )
+                    );
+                }
+
+                const porsiyonAlani = document.createElement("div");
+                porsiyonAlani.style.cssText =
+                    "display:flex;align-items:center;gap:12px;" +
+                    "margin:15px 0;padding:12px;background:#f1f7f2;" +
+                    "border-radius:9px;";
+
+                const porsiyonEtiketi = elemanOlustur("label", "", "Porsiyon:");
+                const porsiyonSecici = document.createElement("select");
+
+                const tam = document.createElement("option");
+                tam.value = "tam";
+                tam.textContent = "Tam porsiyon";
+
+                const yarim = document.createElement("option");
+                yarim.value = "yarim";
+                yarim.textContent = "Yarım porsiyon (%60 fiyat)";
+
+                const kahvaltiMi =
+                    Number(menu.ogun_id) === 1 ||
+                    String(menu.ogun).toLocaleLowerCase("tr-TR").includes("kahvalt");
+
+                if (kahvaltiMi) {
+                    yarim.disabled = true;
+                    yarim.textContent = "Yarım porsiyon (Kahvaltıda kullanılamaz)";
+                }
+
+                porsiyonSecici.append(tam, yarim);
+                porsiyonSecici.style.cssText =
+                    "padding:9px;border:1px solid #dce9df;border-radius:8px;";
+
+                porsiyonSecici.addEventListener("change", () => {
+                    const katsayi = porsiyonSecici.value === "yarim" ? 0.60 : 1;
+                    const yeniFiyat = normalFiyat * katsayi;
+                    fiyat.textContent =
+                        yeniFiyat.toLocaleString("tr-TR", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }) + " TL";
+                });
+
+                porsiyonEtiketi.appendChild(porsiyonSecici);
+                porsiyonAlani.appendChild(porsiyonEtiketi);
+                kart.appendChild(porsiyonAlani);
+
+                const bosYer = menu.bos_yer !== undefined ? Number(menu.bos_yer) : null;
+                const sonSaatGecti = Boolean(menu.son_saat_gecti);
+                const yerKaldiMi = bosYer === null ? true : bosYer > 0;
+                const pasifMi = sonSaatGecti || !yerKaldiMi;
+
+                const butonMetni = sonSaatGecti
+                    ? "Rezervasyon Süresi Doldu"
+                    : !yerKaldiMi
+                        ? "Kontenjan Dolu"
+                        : "🎫 Rezervasyon Yap";
+
+                const rezervasyonButton = elemanOlustur(
+                    "button",
+                    "menu-reservation-button",
+                    butonMetni
+                );
+
+                rezervasyonButton.type = "button";
+                rezervasyonButton.disabled = pasifMi;
+
+                rezervasyonButton.addEventListener("click", async function() {
+                    const secilenPorsiyon = porsiyonSecici.value;
+                    const katsayi = secilenPorsiyon === "yarim" ? 0.60 : 1;
+                    const tahminiUcret = normalFiyat * katsayi;
+
+                    const onay = window.confirm(
+                        tarihMetni + " · " + menu.ogun + " menüsü için " +
+                        (secilenPorsiyon === "yarim" ? "yarım" : "tam") +
+                        " porsiyon rezervasyon yapmak istiyor musun?\n\n" +
+                        "Ücret: " +
+                        tahminiUcret.toLocaleString("tr-TR", {
+                            minimumFractionDigits: 2
+                        }) + " TL"
+                    );
+
+                    if (!onay) return;
+
+                    rezervasyonButton.disabled = true;
+                    rezervasyonButton.textContent = "İşleniyor...";
+
+                    try {
+                        const response = await fetch("/api/rezervasyonlar", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                menu_id: menu.menu_id,
+                                porsiyon: secilenPorsiyon
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(data.mesaj || "Rezervasyon yapılamadı.");
+                        }
+
+                        alert(data.mesaj);
+                        await profiliYukle();
+                        await rezervasyonlarimiYukle();
+                        await bakiyeHareketleriniYukle();
+                        await haftalikMenuYukle();
+
+                    } catch (error) {
+                        alert(error.message);
+
+                    } finally {
+                        rezervasyonButton.disabled = pasifMi;
+                        rezervasyonButton.textContent = butonMetni;
+                    }
+                });
+
+                kart.appendChild(rezervasyonButton);
 
                 liste.appendChild(kart);
             });

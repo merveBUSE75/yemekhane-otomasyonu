@@ -181,6 +181,37 @@ async function menuOnbelleğiniTemizle(yemekhaneId, tarih, ogunId) {
         console.error("Menü önbellek temizleme hatası:", error.message);
     }
 }
+async function eskiMenuAnahtarlariniTemizle() {
+    if (!redisClient.isOpen) {
+        return 0;
+    }
+
+    let cursor = "0";
+    let silinenSayisi = 0;
+
+    try {
+        do {
+            const sonuc = await redisClient.scan(cursor, {
+                MATCH: "menu:*",
+                COUNT: 100
+            });
+
+            cursor = String(sonuc.cursor);
+            const anahtarlar = sonuc.keys || [];
+
+            if (anahtarlar.length > 0) {
+                await redisClient.del(anahtarlar);
+                silinenSayisi += anahtarlar.length;
+            }
+        } while (cursor !== "0");
+
+        console.log("Eski menü önbellek anahtarları temizlendi:", silinenSayisi);
+        return silinenSayisi;
+    } catch (error) {
+        console.error("Eski menü anahtarları temizleme hatası:", error.message);
+        return 0;
+    }
+}
 
 module.exports = {
     yerelTarih,
